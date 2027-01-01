@@ -78,7 +78,7 @@ Personal tracking begins on **1 January 2027**, independently of the release dat
 - **Home** combines Calendar and To-Do, with event confirmations.
 - **Calendar and To-Do** organise time commitments and flexible work across Atlas.
 - **Projects, Archive, Sport, Finance, Goals and Career** provide specialised views and workflows. Career is confirmed. Its boundaries still need discovery.
-- **Timeline and Year in Review** let the owner revisit history across modules. Their placement in navigation remains open.
+- **Historia** brings together Timeline (Cronología) and Year in Review (Resumen anual) as tabs on one page.
 - **Journal** is a welcome idea for daily reflection. Confirm its inclusion and timing before scheduling work.
 - **Core and Settings** provide shared capabilities and basic preferences. Prefer a stable interface that the owner can change in code. Extensive user configuration is unnecessary.
 - **Travel and Health** are possible later additions.
@@ -87,6 +87,25 @@ Personal tracking begins on **1 January 2027**, independently of the release dat
 ## Language and conventions
 
 Use English for conversations, documentation, code and identifiers. Use Spanish for the interface, Spanish (Spain) date and number conventions and EUR for currency.
+
+## Decision 25 — Dates and time (approved)
+
+Use **Europe/Madrid** as the default time zone, **es-ES** formatting, a 24-hour clock and Monday as the first day of the week.
+
+- Use one date per experience in Atlas. Default to today in Madrid for a new manual entry and allow the owner to select an earlier date. Do not require or retain a separate registration date for the experience.
+- Use the chosen date for history, statistics and qualifying goal progress. A viewing entered in March with 15/01/2027 selected counts in January. Editing its review leaves the date unchanged. Correcting the date moves its contribution exactly once. Preserve repeat experiences separately.
+- Store date-only values as calendar dates. Do not invent a time or shift the day when the display time zone changes. Use precise instants for timed actions and preserve the scheduling time zone for recurring events. A weekly 19:00 Madrid event stays at 19:00 across daylight saving changes.
+- Keep distinct dates where the workflow needs them, including planned versus actual events, task deadlines versus completion and goal period boundaries. Scheduled activity alone does not count as completed work. Use the transaction, activity or completion date appropriate to each report.
+
+## Decision 29 — Monetary values, measurements and formatting (approved)
+
+Centralise reusable formatting in Core and add support as each workflow needs it. Keep raw values separate from Spanish display strings.
+
+- **Money.** Use EUR and store ordinary amounts as integer cents. Use exact arithmetic and define rounding rules for calculations requiring extra precision. Display two decimals, a decimal comma, period grouping and a space before the euro symbol, for example 1.250,00 €. Accept unambiguous entries such as 25,5 or 25.50. Ask for clarification when separators are ambiguous. The accounting model remains open for Finance discovery.
+- **Duration.** Store elapsed time in integer seconds. Present 5400 seconds as 1 h 30 min. Accept hours and minutes for routine entries and show seconds where useful.
+- **Measurements.** Use metric units. Store distance and elevation in metres, weight in grams, temperature in °C and energy in kcal where applicable. Derive speed and pace from distance and elapsed time when possible. Store file sizes in bytes and image dimensions in pixels.
+- **Precision.** Use es-ES formatting. Preserve calculation precision and round for display. Omit unnecessary trailing zeros outside money. Show percentages with up to one decimal place by default. Allow progress above 100%, for example 27 of 24 books gives 112,5 %.
+- **Missing values.** Distinguish zero from unknown, unrated or undefined values. Show a dash or a contextual label such as Sin valorar. Defer rating scales to Archive discovery.
 
 ---
 
@@ -453,13 +472,22 @@ Home and Calendar will use FullCalendar Standard with custom Atlas components (s
 
 # 11. Home
 
-Home is the main daily workspace. The owner should be able to organise the day directly from an interactive Calendar and To-Do board. Keep both prominent and free time easy to see. Include a section for pending event confirmations. Hiding it when empty is proposed.
+## Decision 11 — Unified daily workspace (approved)
+
+Inicio is the sole workspace for Calendario and Tareas. Show the interactive calendar and task board together by default, keeping free time visible. Either component can expand independently within Inicio and collapse back to the combined view. Neither has a separate page or sidebar entry.
+
+Calendar and To-Do retain their own business rules (section 16). Linked tasks remain visible in their project or goal. Include pending event confirmations in Inicio. Hiding that section when empty is proposed.
 
 The date, search, navigation and quick actions could support the main workspace. Candidate actions include adding an event, task, expense, sporting activity, creative idea or Archive experience. Keep detailed charts and collections in the relevant modules. A separate analytical overview can be reconsidered if needed.
 
-## Timeline and Year in Review
+## Decision 12 — Historia (approved)
 
-Timeline should make it possible to revisit a period across Atlas. For example, a September view could bring together completed tasks, project milestones, books finished and sport played. The annual recap should help the owner see what changed and what they achieved once the year ends. Decide which details to surface, how to handle sensitive financial information and whether Timeline belongs within Calendar during discovery.
+Historia is a single destination in the flat sidebar. Its two tabs let the owner switch between detailed history and annual reflection without adding separate sidebar entries.
+
+- **Cronología** (Timeline) lets the owner revisit a period across Atlas. A September view could bring together completed tasks, project milestones, books finished and sport played.
+- **Resumen anual** (Year in Review) summarises changes and achievements for a selected year.
+
+The default tab, details to surface and treatment of sensitive financial information remain open.
 
 ## Career and Journal
 
@@ -484,7 +512,7 @@ Potential shared functionality includes:
 - Data import and export.
 - Application configuration.
 - Shared UI components.
-- Authentication and security when required.
+- Local PIN authentication and session management (Decision 30).
 - Cross-module relationships.
 
 The Core should prevent unnecessary duplication of functionality while allowing each module to remain specialised.
@@ -495,15 +523,22 @@ The Core should prevent unnecessary duplication of functionality while allowing 
 
 For example, confirming a 90-minute padel event after editing the duration to 75 minutes should count one 75-minute session in Sport, applicable goals and annual totals. Reopening or correcting it must avoid double counting. Adding a past session directly in Sport should also work without first creating a calendar event.
 
-A proposed design distinguishes descriptive tags from links that drive behaviour. Selecting Sport could feel like adding a tag while identifying the activity explicitly. The technical mechanism remains open. Define ownership, corrections, cancellation and deletion for each connection as it is introduced.
+## Decision 28 — Cross-module relationships and data integrity (approved)
 
-One of the main advantages of Atlas over existing applications is the ability to connect all modules into one ecosystem.
+Use explicit links or configured rules for automation. Descriptive tags, names and keywords never trigger changes by themselves. A configured goal can include all qualifying activities without requiring a manual link for each one.
 
-The application should follow a single-source-of-truth philosophy.
+| Relationship | Rule |
+|---|---|
+| Shared reference | Multiple views use the same record, such as a project task on Inicio. |
+| Generated record | Persist a link between distinct records, such as an occurrence and its resulting Sport session. |
+| Calculated relationship | Derive progress and totals from qualifying source records wherever practical. Make contributions inspectable and any cached totals rebuildable. |
+| Aggregated view | Historia combines source information without creating separate authoritative copies. |
 
-Information should be registered once and reused wherever relevant.
+**Editing from either module (Option C).** Allow corrections from either relevant view through the authoritative owner of each field. For a linked match, Calendar owns the plan and Sport owns the actual duration. Correcting 75 to 80 minutes from either view leaves the 90-minute plan intact. Both views show 80 actual minutes and the session contributes 80 minutes once to qualifying totals.
 
-Examples:
+Use PostgreSQL transactions for related database changes. If session creation or linking fails, the confirmation must also roll back. Use constraints and idempotent operations so retries, double submissions and repeated restores have one effect while genuine repeated experiences remain distinct. Recalculate affected periods and views after corrections, cancellation, deletion or restoration according to Decisions 25–27.
+
+Complete the relationship lifecycle checklist in the [iteration template](docs/iteration-template.md) before implementing each connection. The following examples illustrate potential integrations. Individual rules and delivery order remain subject to discovery.
 
 | Source module | Action | Connected result |
 |---|---|---|
@@ -541,6 +576,29 @@ This is an intentional decision to avoid recurring infrastructure costs while de
 The only practical limitations should be my computer's resources and available storage capacity.
 
 External API integrations may require Internet access.
+
+## Decision 30 — Local access and authentication (approved)
+
+Keep Atlas on localhost. Use a single personal **four-digit PIN** and **persistent local sessions**. Unlocking must work offline. A valid session in the same browser profile can survive reloads and browser restarts. A new profile or an expired or revoked session requires the PIN. No username, email or external identity provider is needed.
+
+The PIN provides a local privacy lock. It does not encrypt data or authorise remote access. Enforce access on the server for private records and media, throttle failed attempts and keep the PIN out of logs and client storage. Define session lifetimes, locking and offline PIN recovery before implementing authentication. Keep backup encryption credentials independent of the PIN.
+
+## Decision 31 — Configuration, secrets and recovery kit (approved)
+
+Core centralises configuration and credential access behind a replaceable interface. Validate settings at startup and report actionable errors without exposing sensitive values. No cloud secrets service is required.
+
+| Information | Handling |
+|---|---|
+| Application defaults and sanitised examples | Version control with fictional values only |
+| Machine settings such as ports and storage paths | Local configuration file outside the repository |
+| Personal preferences | PostgreSQL or local browser preferences as appropriate |
+| Disposable development credentials | Git-excluded local environment files |
+| Permanent database credentials, API keys and session secrets | Windows user-scoped protection through DPAPI |
+| Backup credentials | Protect the Restic password locally and keep an independent recovery copy. Encrypt the local rclone configuration containing Google Drive credentials and protect its unlock secret separately. |
+
+Store only salted PIN verification data using a modern password hash with a separate server-side secret. Apply progressive delays to failed attempts. Use opaque, revocable session IDs in HttpOnly cookies. Provide manual locking and revoke existing sessions on PIN change or reset.
+
+Exclude actual configuration, credentials, personal records, media, generated previews, logs, database dumps, backups and recovery materials from Git. Windows-protected credentials alone cannot be relied on after losing the original Windows installation.
 
 ## Future deployment
 
@@ -608,39 +666,107 @@ Atlas will copy imported files into its own local storage outside the Git reposi
 
 Use **Restic** to create and encrypt backup snapshots locally and **rclone** to transfer them to the owner's existing **Google Drive** account. Atlas will continue to run locally when Google Drive is unavailable. See section 18 for the open multimedia coverage decision.
 
+## Decision 34 — Development runtime and package management (approved)
+
+Use **Node.js 26 LTS (x64)** and **npm** for a single Next.js application on Windows. During the first authorised setup, validate the current compatible 26.x patch against the required dependencies. Record that exact Node.js version in `.nvmrc` and document the tested npm version. Verify the active versions before working. NVM for Windows is preferred once its installation detection issue is resolved. Preserve the environment used by other projects.
+
+- Use npm exclusively. Commit `package.json` and `package-lock.json` together when changing dependencies. Use `npm install` for intentional dependency changes and `npm ci` to reproduce the locked installation.
+- Add packages only when required by an authorised feature. Prefer maintained, project-local dependencies, check licensing and compatibility, and separate development tools from runtime dependencies. Review and test upgrades deliberately. Avoid automatic major upgrades.
+- Use `npm run dev`, `npm run build` and `npm run start` for development, production builds and local production use. Use `npm run lint`, `npm run typecheck` and `npm test` for quality checks. These are future script conventions. No setup or implementation is authorised by this decision.
+
+## Decision 36 — Coding conventions, formatting and linting (approved)
+
+Follow the [development guide](docs/development.md) for all implementation work. Use strict TypeScript, explicit public module contracts, runtime validation and the `@/` alias for `src/`. Keep technical identifiers in English, database names in snake_case, and visible messages in Spanish. Preserve server-only boundaries and shared design tokens.
+
+Use the ESLint CLI with flat Next.js Core Web Vitals and TypeScript configurations. Use Prettier with automatic Tailwind class sorting and disable conflicting lint rules. Standardise on UTF-8, LF, two-space indentation, a preferred width of 100 characters, single-quoted strings, double-quoted JSX attributes, semicolons, trailing commas and parenthesised arrow parameters.
+
+Expose formatting, linting, type checking, tests, builds and aggregate verification through npm scripts. Resolve errors, explain warnings and record verification in iteration handoffs. Defer mandatory Git hooks.
+
+## Decision 37 — Automated testing and quality checks (approved)
+
+Use Vitest for unit and integration tests, React Testing Library with user-event for component behaviour, isolated PostgreSQL 18 for database workflows and Playwright for browser journeys. Combine axe-core with manual accessibility checks. Verify offline operation with localhost available. Introduce selective visual regression tests on stable screens and add regression tests for defects where practical.
+
+Use synthetic fixtures and separate test credentials, databases and storage. Refuse unsafe targets before setup or cleanup. Never use personal data or live Google Drive in automated tests.
+
+Run `npm run check` during development and `npm run check:full` before completing implementation iterations as applicable tooling becomes available. Use risk-based V8 coverage as guidance. Require passing evidence for every in-scope acceptance criterion. See the [development guide](docs/development.md) and [iteration template](docs/iteration-template.md). Add testing dependencies progressively during authorised work.
+
+## Decision 38 — Git branching and commits (approved)
+
+Use Git with a private GitHub remote. Keep `main` stable. General planning documents may be committed directly on `main`. Use `iteration/IT-XXX-description` for authorised implementation and `fix/description` for independent fixes. Include related documentation, tests and migrations. Review staged content and make small English Conventional Commits.
+
+Merge passing, owner-accepted work with `--no-ff`. Verify integration before approved branch cleanup. Pull requests are optional. Publishing, pushing, rewriting shared history, force-pushing and branch deletion require explicit approval. Use Semantic Versioning and milestone tags independently of iteration IDs. Consider worktrees if parallel work becomes necessary. Follow the [Git workflow](docs/development.md#git-workflow).
+
 ## Remaining candidates (open)
 
 | Component | Proposed technology |
 |---|---|
 | Future cloud storage | S3-compatible storage |
-| Version control | Git |
-| Remote code repository | Private GitHub repository |
 | Future mobile support | Responsive web application / PWA |
 
 Technology choices, licensing, costs and compatibility must be validated before implementation.
 
 # 16. Architecture philosophy
 
-Atlas should use a modular architecture.
+## Decision 09 — Module architecture and data ownership (approved)
 
-The initial conceptual structure is:
+Within the modular monolith, each functional module owns its records and business rules. Other parts of Atlas use the owning module's operations to read or change those records. This keeps corrections consistent across views and gives independent implementation chats a clear place to make changes.
 
-- Atlas
-  - Core
-  - Home
-  - To-Do
-  - Career
-  - Timeline and Year in Review
-  - Journal (candidate)
-  - Projects
-  - Archive
-  - Sport
-  - Finance
-  - Goals
-  - Calendar
-  - Settings
+| Functional module | Responsibility |
+|---|---|
+| Calendar | Scheduled events, recurrence, exceptions and confirmations |
+| To-Do | Tasks, their status and completion history |
+| Projects | Creative projects, pieces and ideas |
+| Archive | Cultural works and individual experiences |
+| Sport | Physical activity sessions and activity totals |
+| Finance | Financial transactions and calculations |
+| Goals | Objectives and rules for measuring progress |
+| Career | Professional development records, with detailed boundaries still open |
 
-Each module should have clearly defined responsibilities, data models, interfaces and dependencies.
+Core provides shared infrastructure for database access, file storage, backups, configuration and common utilities. The shared interface provides the application layout, navigation, design system and reusable components.
+
+Home, Timeline and Year in Review combine information from multiple modules. Completing a task from Home uses To-Do's operation. Year in Review uses Sport's totals. Neither view maintains a separate copy of the underlying records.
+
+Module ownership does not require a separate page or sidebar entry. Settings remains in scope and Journal remains a candidate. Define the details of each connection as it is introduced (section 13).
+
+## Decision 26 — Identifiers and record ownership (approved)
+
+- Use UUID v7 as the default internal identifier for independent persistent records. Keep it stable through edits, moves, archiving, restoration and exports. Never reuse an identifier for a different record. Each intentional duplicate, repeat experience or new session receives its own ID.
+- UUID v7 embeds a generation time. Never use it as an experience date, registration field or reporting date. Follow Decision 25 for historical placement.
+- Each record has one authoritative module as defined in Decision 09. Core owns managed files. A task linked to a project still belongs to To-Do. A Calendar occurrence and its linked Sport session have separate identities and owners. Ownership here refers to module responsibility within a single-user application. No multi-user infrastructure is required.
+- Use explicit relationships and the owning module's operations across views. Enforce references with PostgreSQL foreign keys where applicable. Combine database constraints and business rules to prevent repeated requests from creating duplicate effects. For example, confirming the same linked padel occurrence twice produces one session. Two legitimate viewings of the same film on the same day remain distinct.
+- Define allowed link counts and deletion behaviour for each relationship during discovery. Names, descriptive tags and dates alone never establish identity or trigger cross-module actions.
+
+## Decision 27 — Editing, archiving, deletion and recovery (approved)
+
+| Action | Behaviour |
+|---|---|
+| Editar | Allow corrections to historical records. Keep the same identity and reflect corrections in all affected views, periods and totals. Keep the latest corrected state by default. Introduce explicit version history selectively, for example for creative work. |
+| Archivar | For record types where archiving is useful, hide the item from active views and make it discoverable and reversible through an archived filter. Preserve its status, files, links and historical contributions. |
+| Cancelar | Record that a planned activity did not happen. Preserve the plan and cancellation without crediting completed activity. |
+| Eliminar | Move the record to the global Papelera by default. Exclude it from normal views, search, statistics, goal progress, Cronología and Resumen anual. |
+| Restaurar | Preserve identity, meaningful dates, previous state and valid links. Reconnect available managed files and reinstate qualifying contributions exactly once. |
+| Eliminar definitivamente | Require explicit confirmation before permanent removal from the live installation, including when emptying Papelera. |
+
+### Global Papelera
+
+Provide one Papelera in Configuración across modules. Retain items **indefinitely** until the owner explicitly removes them permanently or empties Papelera. No automatic expiry. The deletion time is recovery metadata, separate from the single experience date in Decision 25.
+
+- Offer Deshacer for safely reversible actions. Before consequential or bulk deletions, explain affected records and files and request confirmation.
+- Never silently delete independent linked records. Removing a project must not silently erase its completed tasks. Removing a scheduled event must not silently erase an actual Sport session. Define any dependent records affected by each operation during module discovery.
+- If restoration encounters a missing or deleted dependency, explain the conflict and offer only valid choices, including cancelling restoration. Never silently drop a relationship.
+- Keep each managed file while any active, archived or recoverable record needs it. Removing one reference must leave other references intact.
+- Papelera supports individual recovery. Backups protect against loss or corruption of the installation. Warn that earlier encrypted snapshots may retain permanently deleted data until those snapshots are removed.
+
+## Decision 35 — Repository and source structure (approved)
+
+Follow the [technical architecture reference](docs/architecture.md) for all implementation work. Create directories progressively within a single application. This decision approves the organisation only.
+
+- Use the Next.js App Router in `src/app/` with thin routes, English URLs and Spanish labels. Calendar and To-Do remain separate modules within Inicio without dedicated pages.
+- Organise code by functional owner under `src/modules/`. Share infrastructure through `src/core/`, reusable UI through `src/components/` and global styles through `src/styles/`. Use explicit public module interfaces, separate browser-safe and server-only exports and avoid circular imports.
+- Keep Drizzle schemas with their owners and maintain one coordinated migration history in `drizzle/`. Use one database per environment and isolate personal, development and test storage.
+- Keep public assets in `public/` and administrative tools in `scripts/`. Place unit tests alongside source files and integration tests, end-to-end tests, helpers and synthetic fixtures under `tests/`. Maintain implementation references and handoffs under `docs/`.
+
+## Separation of responsibilities
 
 The architecture should separate:
 
@@ -716,17 +842,65 @@ The private Git repository should contain source code and appropriate documentat
 
 The owner will check available Google Drive storage before deciding which managed originals to include in off-site backups. Until then, do not assume that Google Drive can restore the full media collection. The recovery plan must identify any excluded files and how to recover them.
 
-## Recovery requirements
+## Independent recovery kit (Decision 31)
 
-A backup strategy should include:
+Keep the kit securely off the Atlas computer and outside the encrypted repository it unlocks. It must remain accessible after loss of the original PC. Include the repository location, Restic password, Google Drive access recovery and rclone reconnection instructions, installation and database role recreation steps, configuration recovery, offline PIN reset, restoration and verification procedures. Document how to recreate or replace machine-bound secrets and revoke old sessions.
 
-- Recovery of PostgreSQL records and managed originals together, with verification that restored file references resolve to the correct files.
-- Database backups.
-- Multimedia file backups.
-- Backup verification.
-- Restoration procedures.
-- Export functionality.
-- Copies stored outside the computer's primary drive.
+Keep actual secrets out of the documentation. Refresh the kit after credential or configuration changes and test recovery without the original Windows profile. The storage medium and detailed reset procedure remain open.
+
+## Decision 32 — Backup scheduling, retention and restoration (approved)
+
+### Schedule and coverage
+
+Run a daily backup at **22:00 Europe/Madrid** through Windows Task Scheduler under the appropriate Windows user, independently of the browser. Do not wake the PC. Catch up after missed runs, prevent overlaps and retry failures. Continue local backups offline while space permits. Protect pending material until transfer succeeds and report failures or insufficient space.
+
+Use PostgreSQL native archive and restore tools. Coordinate the database dump, included originals and recoverable configuration into one consistent recovery point. Include a manifest with its ID, timestamp, application and schema versions, file counts, exclusions and integrity information. A pending transfer must preserve the matching file versions. Use Restic and rclone for encrypted Google Drive snapshots (Decision 08). Explicitly report partial coverage.
+
+### Retention
+
+| Recovery points | Keep |
+|---|---|
+| Protected local database backups | Latest 7 successful daily copies, plus material awaiting transfer |
+| Google Drive automatic snapshots | 14 daily, 8 weekly, 12 monthly and annual snapshots indefinitely |
+| Explicitly protected manual backups | Until manually removed |
+| Required before significant database migrations | At least 30 days and until the migration is verified |
+| Required before replacing an existing installation | Until recovery is verified |
+
+Protect these exceptions during automated cleanup. Same-drive copies alone cannot recover a failed disk.
+
+### Verification and status
+
+Check completion on every run, repository integrity weekly and stored data in rotating subsets monthly. Test isolated restoration quarterly and before relying on Atlas as the only copy of important records. Report successful transfer, integrity checks, tested restoration and coverage separately.
+
+Manage manual backups, verification, restoration and history in Configuración. Keep routine successes quiet. Warn after 48 hours without a successful cloud backup and escalate to a persistent critical warning after 7 days. Keep capacity warnings visible. Flag failed integrity checks or missing recovery credentials immediately as critical.
+
+### Recovery procedure
+
+1. Use Papelera for ordinary deleted records. For installation recovery, select a snapshot, verify integrity and coverage, and create a safety backup if replacing existing data.
+2. Restore into a separate database and file directory. Check schema compatibility, record counts, links, file references and integrity. Report exclusions. Leave the live installation untouched during preparation.
+3. Present the recovery summary and obtain explicit confirmation before switching. Recreate machine-bound credentials as needed and invalidate old sessions. Preserve the previous installation until the recovered one passes verification.
+4. Maintain an independent recovery procedure using the kit from Decision 31. Defer selective historical database record recovery until a concrete need arises.
+
+Keep development and automated tests isolated from personal data with separate databases, storage directories and synthetic fixtures.
+
+## Decision 33 — Data export and portability (approved)
+
+Provide local, on-demand exports that can be read independently of Atlas and PostgreSQL. Introduce them alongside the relevant modules. Offer complete exports in Configuración and module, filtered and individual exports in the relevant views. Preview the selected scope and exclusions before generation. Never upload exports automatically.
+
+| Format | Purpose and conventions |
+|---|---|
+| Versioned JSON | Primary structured format. Preserve stable IDs, relationships, metadata, history and precision. Use ISO dates, UTC timestamps, scheduling time zones where relevant, EUR with integer cents, explicit units, booleans and null for missing values. |
+| CSV | Spreadsheet-friendly tables in UTF-8 with semicolon delimiters and decimal commas. Protect against spreadsheet formula injection. |
+| Markdown | Portable notes, reviews and creative text. |
+| ICS | Calendar interoperability, including supported recurrence, exceptions and time zones. Preserve Atlas-specific links and confirmations in JSON. |
+| Original files | Optional copies in original formats, with readable folders, original names where possible, safe collision handling and links to records. |
+| PDF | Optional later presentation format for reports and portfolios. |
+
+Include active, completed and archived records, historical experiences and relationships within scope. Exclude Papelera unless explicitly requested. Omit thumbnails, temporary files and disposable caches. Identify missing or out-of-scope references and media. Export selection is independent of Google Drive backup coverage.
+
+Include a versioned manifest and checksums for verification. A complete export includes a README explaining formats, fields and relationships. Record export time, Atlas and schema versions, modules, record and file counts, exclusions and file mappings. Design for future reimport without making import or full installation recovery part of the initial export feature.
+
+Require PIN reauthentication for complete or sensitive exports. Offer encrypted archives and warn before producing sensitive unencrypted output. Keep exports outside Git and clean up temporary files. Always exclude secrets, credentials, tokens, PIN verification data, sessions and recovery material.
 
 The application should avoid vendor lock-in and ensure that I can access and recover my information independently of any external provider.
 
@@ -775,11 +949,117 @@ For example:
 - Goals should prioritise progress and achievements.
 - Calendar should prioritise chronological organisation.
 
-The default experience will be predominantly light, minimalist, clean and well organised. Use restrained colour accents and a little personality beyond pure black and white. Dark mode remains optional.
+The default experience will be light, minimalist, clean and well organised. Use restrained colour accents and a little personality beyond pure black and white. See Decision 24 for theme delivery.
 
-Tailwind CSS and shadcn/ui are approved as the interface foundation. The exact colour palette, typography, logo, iconography, spacing, navigation and theme details remain open.
+## Decision 10 — Main navigation (approved)
 
-These will be established in dedicated design documentation.
+Use a persistent, collapsible left sidebar. Expanded items show an icon and a Spanish label. Compact mode shows icons only. Keep the list flat, with no group headings or nested sections.
+
+Inicio provides access to Calendario and Tareas. Historia contains the Cronología and Resumen anual tabs (section 11, Decisions 11–12).
+
+## Decision 13 — Sidebar order (approved)
+
+Keep the main destinations in this order in both expanded and compact modes.
+
+1. Inicio
+2. Archivo
+3. Proyectos
+4. Objetivos
+5. Deporte
+6. Finanzas
+7. Carrera
+8. Historia
+
+Configuración remains in scope. Pinning it to the bottom of the sidebar is a proposal.
+
+## Decision 14 — Visual direction (approved)
+
+Combine Apple-inspired simplicity, Scandinavian minimalism and selected editorial touches. Use clear hierarchy, familiar controls and restrained spacing to keep everyday tasks easy to scan. Give artwork, covers and personal history more visual prominence in Archivo, Proyectos and Historia. Keep navigation and shared controls consistent across modules.
+
+## Decision 15 — Inicio Concept 02 (preferred direction, open to refinement)
+
+Use [Inicio Concept 02](docs/inicio-concept-02.png) as a visual reference. The mockup illustrates the preferred look. It does not settle the exact layout, controls or feature scope.
+
+- Display the wordmark as lowercase **atlas** without a logo icon. Keep Atlas as the project name in prose.
+- Retain the cool neutrals and indigo of Option B. Starting colours are snow (`#FAFAFA`), white (`#FFFFFF`), silver (`#E5E7EB`), graphite (`#18181B`) and indigo (`#6366F1`).
+- Prefer regular and medium weights. Use size, spacing and contrast for hierarchy. Reserve bold text for occasional emphasis.
+- Use fine line icons, subtle surfaces and whitespace between sections. Avoid redundant borders around the calendar and board. Keep functional grid lines and control states easy to see.
+
+## Decision 16 — Typography (approved)
+
+Use **Geist Sans** for both the lowercase **atlas** wordmark and the entire interface, including navigation, headings, body text, controls and numbers. A single family keeps the brand and daily workspace visually consistent. Serve the font locally so it remains available offline.
+
+Use [Typography Option A](docs/inicio-typography-geist.png) for the typeface and [Inicio Concept 02](docs/inicio-concept-02.png) for the overall visual direction. Decision 17 specifies the primary wordmark.
+
+## Decision 17 — Primary wordmark (approved)
+
+Display **atlas** in lowercase Geist Sans Regular (400), graphite (`#18181B`), without an accompanying symbol. Use this treatment in the expanded sidebar. Keep Atlas capitalised in prose.
+
+## Decision 18 — Favicon and collapsed sidebar (approved)
+
+- **Browser favicon (Option B)** — A white lowercase Geist Sans **a** on an indigo background. The contrast helps identify Atlas among browser tabs.
+- **Collapsed sidebar** — A standalone lowercase Geist Sans Regular **a** in graphite (`#18181B`), with no tile or surrounding container. This preserves the expanded wordmark's appearance.
+
+The favicon study used `#4F46E5` for indigo. Refine the exact dimensions and corner radius at small sizes. Windows shortcuts and future mobile icons remain open.
+
+## Decision 19 — Iconography (approved)
+
+Use **Lucide** outline icons with a default stroke width of **1.5** throughout Atlas. This keeps navigation and controls visually consistent with the lighter typography of Concept 02. Individual icon choices and sizes remain open.
+
+## Decision 20 — Interface density and spacing (approved)
+
+Use balanced density and a 4 px base spacing system. Use multiples of 4 CSS px for gaps, padding and margins.
+
+### Layout dimensions (approved starting point)
+
+The observed Windows display is 2520 × 1680 at 150% scaling. At 100% browser zoom the desktop work area after the taskbar is 1680 × 1072 logical pixels. Browser controls further reduce the viewport. Size the layout to the available viewport and allow for window resizing and zoom.
+
+Start design reviews at 1680 × 960 CSS px. Treat the following dimensions as defaults to validate with real content. Avoid hard-coding the reference viewport.
+
+| Element | Starting size (CSS px) |
+|---|---|
+| Sidebar width | 240 expanded, 72 collapsed |
+| Navigation row height and sidebar icon size | 44 and 20 respectively |
+| Page header height and horizontal page margins | 80 and 32 respectively |
+| Section spacing | 32 |
+| Component gaps and card padding | 16 |
+| Standard button height | 40 |
+
+At the reference width, Inicio has 1376 px of content with the sidebar expanded and 1544 px collapsed. Four equal columns with three 16 px gutters give 332 px per column when expanded.
+
+At the reference height, allow 80 px for the header, 440 px for Calendar, a 24 px gap, 56 px for one pending confirmation, a 32 px gap, 296 px for the task board and 32 px below it. Aim to show at least two tasks per column. Adapt to the number of confirmations, reduce gaps on shorter screens and preserve scrolling and independent expansion.
+
+| Viewport width (CSS px) | Initial behaviour |
+|---|---|
+| 1600 and above | Full balanced desktop layout |
+| 1360–1599 | Reduce margins slightly |
+| 1120–1359 | Compact sidebar and reduced spacing |
+| 768–1119 | Overlay navigation |
+| Below 768 | Mobile layout to be designed later |
+
+## Decision 21 — Components, borders, shadows and surfaces (approved starting point)
+
+Use the [Atlas design system](docs/design-system.md) for shared Tailwind CSS and shadcn/ui conventions. Keep resting surfaces flat. Separate the snow workspace, light grey columns, white cards and pale indigo selections with colour and spacing. Reserve thin borders for controls, grids and useful dividers. Increase shadow strength from hovered cards through overlays to actively dragged cards.
+
+Start with 8 px corners on controls and task cards, 12 px on content cards and menus, and 16 px on dialogs. Use primary, secondary, ghost, destructive and icon-only buttons. Adapt cards to their content. Select popovers, dialogs, side panels or pages according to task complexity and the context the owner needs to retain. Support keyboard navigation, visible focus and clear feedback for selection, loading, errors and success.
+
+## Decision 22 — Unified indigo identity (approved)
+
+Use the same neutral palette and indigo accent across every module. Keep primary actions, selections, focus indicators and active navigation consistent. Identify modules through labels, icons and content, without assigning a separate colour to each module. Preserve semantic feedback colours. Chart series and calendar categories can be evaluated separately when their workflows are designed.
+
+## Decision 23 — Animations and interactions (approved)
+
+Use subtle, purposeful motion with smooth easing and no bounce. Start with 100–250 ms for routine transitions. Keep keyboard focus, pointer tracking and action feedback immediate. Minimise page transitions, respect reduced motion and support keyboard operation throughout. Offer undo where reversal is safe and provide clear recovery on failure.
+
+Start with CSS, Tailwind and existing component capabilities. Add animation dependencies only for a demonstrated need. The [design system](docs/design-system.md) records timing, feedback and verification guidance. Define shortcuts, drag behaviour and undo rules within the relevant workflows.
+
+## Decision 24 — Appearance themes (approved)
+
+Launch with Claro as the only theme and retain it as the default. Use semantic colour variables from the first implementation. Later, offer Claro, Oscuro and Sistema in Configuración → Apariencia, remember the choice locally and follow the operating system when Sistema is selected. Preserve original media colours across themes. Validate the dark palette before release.
+
+## Remaining visual decisions
+
+Refine the type scale, wordmark size and spacing, remaining colour roles and icon sizes as components are designed.
 
 # 20. Project constraints and exclusions
 
@@ -918,7 +1198,7 @@ Each specification should define:
 ## 06 — Security, Privacy and Backups
 
 - Local access security.
-- Future authentication.
+- Local PIN and session controls, with a separate security review before remote access.
 - Personal data protection.
 - Financial data protection.
 - File permissions.
@@ -958,4 +1238,4 @@ This will help preserve the reasoning behind the project as it evolves.
 
 For a module or iteration chat, use the [new chat instructions](docs/README.md) and check the relevant iteration record before proposing work.
 
-Read [AGENTS.md](AGENTS.md) for collaboration rules. Section 15 records the approved technical decisions. Revisit multimedia backup coverage in section 18 once the owner has checked available Google Drive storage. Backup scheduling, retention and restoration procedures remain open. Iteration 0 is still in planning. The first feature and implementation approval remain open.
+Read [AGENTS.md](AGENTS.md) for collaboration rules. Section 4 covers dates, time, measurements and formatting. Sections 13–16 and 18 record approved integration, local access, technology, ownership, recovery and export decisions. Sections 11 and 19 cover Inicio, Historia, the sidebar and visual direction. Continue Iteration 0 with starting, stopping and updating Atlas locally on Windows. Revisit multimedia backup coverage once the owner has checked available Google Drive storage. The first feature and implementation approval remain open.

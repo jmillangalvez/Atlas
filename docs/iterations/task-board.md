@@ -4,7 +4,7 @@
 
 ## Outcome and limits
 
-Select flexible work offline without scheduling it. This example proposes a standalone board with creation and selection only. Delivery order is open. Project links, completion history, reordering, drag-and-drop, deadlines and Calendar integration can follow separately. No dependency on Projects or Calendar.
+Select flexible work offline without scheduling it. This example proposes a board within Inicio with creation and selection only. It can ship before Calendar without introducing a separate task page. Delivery order is open. Project links, completion history, reordering, drag-and-drop, deadlines and Calendar integration can follow separately.
 
 ## Proposed interaction
 

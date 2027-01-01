@@ -4,7 +4,7 @@
 
 ## Current direction
 
-Cross-module history and annual reflection are planned. Navigation is open.
+Historia is one sidebar destination with two tabs, Cronología (TIME-01) and Resumen anual (TIME-02). See Decision 12 in section 11.
 
 ## Proposed stories and acceptance examples
 
@@ -22,7 +22,7 @@ As the owner, I want to review a year so I can compare achievements with source 
 
 ## Connections and limits
 
-Use source records and explicitly named metrics. Placement within Calendar remains open.
+Use source records and explicitly named metrics. The default tab and the details shown in each view remain open.
 
 ## First discovery question
 

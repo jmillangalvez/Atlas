@@ -4,7 +4,7 @@
 
 ## Current direction
 
-Home combines Calendar, the task board and pending confirmations.
+Inicio combines Calendar, the task board and pending confirmations. Calendar and the board each expand independently within Inicio. Neither has a separate page or sidebar entry (Decision 11).
 
 ## Proposed stories and acceptance examples
 

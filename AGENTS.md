@@ -8,9 +8,16 @@ Every Atlas conversation must read and follow the [development methodology](docs
 - On resuming in Codex, briefly confirm your understanding and check repository access first. Inspect the repository root, branch, status, Git identity availability and remote connectivity without exposing credentials. Verify staging and commit permissions without altering project history or the owner's index. Report any capability you cannot verify. A successful remote read does not prove push access.
 - Preserve existing edits. Do not push without explicit authorisation. Section 15 of the briefing records approved technology decisions. Avoid repeating completed discovery.
 
+## Git workflow
+
+- Follow [Decision 38](docs/development.md#git-workflow). Check the branch, index and working tree before editing. Preserve existing work. General planning documents may go directly on stable `main`.
+- Create or resume `iteration/IT-XXX-description` for authorised implementation or `fix/description` for independent fixes. Keep related tests, migrations and handoffs with the change.
+- Review staged paths and content. Exclude unrelated edits, secrets, personal data, dependencies and build outputs. Make small English Conventional Commits.
+- Merge only tested, owner-accepted work into `main` using `--no-ff`. Verify integration before any approved branch cleanup. Require explicit permission for pushes, publishing pull requests, rewriting shared history, force-pushing or deleting branches.
+
 ## Collaboration
 
-- For module work, start with [the handoff index](docs/README.md). Treat draft stories as proposals. Update the relevant iteration record with decisions, verification and remaining work before handing off.
+- For module work, start with [the handoff index](docs/README.md) and follow the [technical architecture reference](docs/architecture.md) and [development guide](docs/development.md). Treat draft stories as proposals. Update the relevant iteration record with decisions, verification and remaining work before handing off.
 
 - Speak with the owner in English. Write documentation, code and identifiers in English. Use Spanish for visible interface text, es-ES formatting and EUR.
 - Keep discussions focused. Ask one concrete question at a time when a decision needs the owner. Offer a recommendation with a short explanation. Avoid long questionnaires.

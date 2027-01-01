@@ -4,7 +4,7 @@
 
 ## Current direction
 
-Restic and rclone to Google Drive are approved. Multimedia coverage remains open.
+Decision 32 sets daily backups at 22:00 Europe/Madrid, retention, verification and isolated restoration. See briefing section 18 for the full policy. Multimedia coverage remains open.
 
 ## Proposed stories and acceptance examples
 
@@ -22,7 +22,7 @@ As the owner, I want to read exported history without Atlas so I retain access t
 
 ## Connections and limits
 
-Coordinate database and file recovery. Scheduling, retention, recovery credentials, export formats and restore procedure remain open.
+Coordinate database and file recovery. Test with synthetic fixtures in isolated storage. Decision 33 defines export scope, formats and safeguards. Per-module field mappings, recovery kit storage and detailed PIN reset steps remain open.
 
 ## First discovery question
 

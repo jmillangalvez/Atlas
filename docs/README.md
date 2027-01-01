@@ -1,6 +1,6 @@
 # Atlas implementation handoffs
 
-[Working rules](../AGENTS.md) · [Product briefing](../ATLAS_BRIEFING.md) · [Iteration template](iteration-template.md) · [Example board slice](iterations/task-board.md)
+[Working rules](../AGENTS.md) · [Product briefing](../ATLAS_BRIEFING.md) · [Architecture](architecture.md) · [Development guide](development.md) · [Design system](design-system.md) · [Iteration template](iteration-template.md) · [Example board slice](iterations/task-board.md)
 
 **Iteration 0 · Planning only.** No feature or delivery order is approved. The briefing records decisions and takes precedence over draft examples. A story expresses a user outcome. Its examples are candidate tests, including any sample values or behaviours beyond confirmed requirements.
 
@@ -10,7 +10,7 @@ Follow the [permanent methodology](methodology.md). Keep this register current. 
 
 | Iteration | Status | Implementation authority | Next action |
 |---|---|---|---|
-| [Iteration 0](../ATLAS_BRIEFING.md) | Planning | None | Choose the first usable outcome. Multimedia coverage can wait for Drive capacity. |
+| [Iteration 0](../ATLAS_BRIEFING.md) | Planning | None | Discuss starting, stopping and updating Atlas locally on Windows. See Decisions 03, 30, 32, 34 and 38. |
 | [Unnumbered TASK-01 example](iterations/task-board.md) | Draft | None | Review only if selected. |
 
 ## Start a new chat
@@ -41,7 +41,7 @@ Use the same checkout or a revision containing the latest handoff. Substitute th
 ## Shared checks for every applicable slice
 
 - Run core paths offline. Use Spanish interface text, es-ES formatting and EUR. Keep code and documentation in English.
-- Verify after reload. Distinguish the actual date from the entry date. Test a boundary date and a repeated action where relevant.
+- Verify after reload. Check that the selected Atlas date drives historical reporting. Test backdating, a boundary date and a repeated action where relevant.
 - Identify the owner of each record. Check edits, cancellation and deletion across connected views. Preserve legitimate repeat experiences.
 - Check keyboard use, empty and error states. For persistent changes document recovery, migration and export implications.
 - Use briefing sections 15–18 for the approved stack, file ownership and backup constraints. Infrastructure work belongs in the relevant slice unless it has an independent user outcome.
