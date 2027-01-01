@@ -2,7 +2,7 @@
 
 [Briefing](../ATLAS_BRIEFING.md) · [Architecture](architecture.md) · [Design system](design-system.md) · [Methodology](methodology.md) · [Iteration index](README.md)
 
-**Status — Iteration 0, planning only.** Decisions 34–38 establish engineering conventions. Git conventions apply now. The npm scripts and configuration files described here are planned. This guide grants no permission to scaffold, install packages, create migrations or implement features.
+**Status — Iteration 0, planning only.** Decisions 34–39 establish engineering and operating conventions. Git conventions apply now. The npm scripts, configuration files and launcher described here are planned. This guide grants no permission to scaffold, install packages, create migrations or implement features.
 
 ## Starting an authorised iteration
 
@@ -11,6 +11,31 @@
 3. Use Node.js 26 LTS x64 and npm on Windows. Validate the compatible patch, record it in `.nvmrc` and document the tested npm version. Use project-local tools and a single root package.
 4. Once a lockfile exists, use `npm ci` for a clean, reproducible install. Use `npm install` for intentional dependency changes. Review and commit manifest and lockfile changes together. Check licensing, maintenance and compatibility. Separate development tools from runtime dependencies and test upgrades deliberately.
 5. Confirm the selected database and storage roots belong to development or testing before writing. Use synthetic data. Keep personal data, logs, backups and secrets outside Git. Follow briefing sections 14 and 18.
+
+## Windows operating workflow
+
+Decision 39 separates everyday use from development. Users should be able to launch Atlas without a terminal, Internet connection or a build step.
+
+| Environment | Local endpoint | Code and data |
+|---|---|---|
+| Development | `http://127.0.0.1:3000` | Development checkout, `npm run dev`, synthetic data in `atlas_development` |
+| Personal | `http://127.0.0.1:3100` | Accepted production build with isolated dependencies, personal database `atlas` |
+
+Bind both servers explicitly to loopback. Keep versioned releases and the launcher outside the Git checkout. Keep private media, logs, configuration and protected credentials outside replaceable release directories. Validate actual paths during setup. Neither branch switching nor development package changes should affect a running personal release.
+
+### Launch, lock and stop
+
+1. A Windows shortcut requests the personal installation. Verify the expected Atlas instance and database are healthy. If absent, start one server and wait for readiness. Handle repeated launches without duplicating processes. If an unrelated process occupies the port, report the conflict without terminating it or opening its page.
+2. Open the dedicated standalone browser window, with a regular browser tab as fallback. Honour the PIN and valid persistent sessions. Verify browser compatibility, offline startup and profile behaviour before selecting the launch mechanism. Browser app mode and an installable PWA remain candidates.
+3. Closing the window leaves the server available. Locking requires fresh PIN authentication. Provide a deliberate stop action that gracefully finishes or safely aborts outstanding writes and stops only the personal Atlas process. End the process when the Windows session ends. Keep automatic sign-in startup off initially.
+4. Never stop the shared PostgreSQL service or disable independent scheduled backups when stopping Atlas. Give actionable Spanish diagnostics without recording private content or secrets.
+
+### Controlled updates and rollback
+
+1. Prepare a versioned production build from an accepted revision on `main`. Verify the release candidate with isolated data, including migration and startup checks. Installation is a separate owner decision. Never auto-update from GitHub.
+2. Before modifying the personal installation, pause writes, coordinate with backup jobs and verify a current recovery point covering the latest data. If backup preparation fails, stop the update and return the current release to service.
+3. Stop the personal server, apply approved migrations and activate the staged release. Start it and verify the version, database, managed storage, authentication and essential offline workflows before resuming normal use.
+4. Retain at least the previous working release. Reactivate it only when compatible with the database and storage. Otherwise follow Decision 32 for isolated recovery, explain any risk to newer records and obtain explicit confirmation before switching. Record the outcome and remaining risks.
 
 ## Language and naming
 

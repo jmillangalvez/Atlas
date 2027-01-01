@@ -430,7 +430,37 @@ The confirmed Trello-inspired board has four columns. Spanish labels are initial
 
 A task created under a project or goal also appears on the global board. Changes from either view refer to the same task. A completed script task should remain discoverable in the associated video's project history. Completing a task does not by itself establish that the entire project or goal is finished.
 
-Decide the treatment of unfinished Today tasks at midnight during To-Do discovery. Other candidates include priorities, subtasks, deadlines, optional event links and filters for completed work.
+**IT-001.1 — Overnight behaviour (approved).** Unfinished tasks stay in Hoy when the Madrid date changes. Show a red text warning on each overdue card indicating that its due date has passed. Manually moving into Hoy sets the due date to that Madrid calendar day.
+
+**IT-001.2 — Late completion (updated by IT-001.4).** Use the effective due date after any move into Hoy. There is no separate rescheduling action. When completion is introduced, record the actual completion separately. If its Madrid calendar date is later than the due date, show both dates and identify the task as completed late. Completed tasks no longer carry an active overdue warning.
+
+**IT-001.3 — Task creation (approved).** From Pendientes, Añadir tarea opens a centred Nueva tarea dialog so the owner can enter additional details immediately. Guardar places future or undated tasks in Pendientes and tasks due today or earlier in Hoy. Cancelar or × closes the dialog without creating a task.
+
+**IT-001.4 — Task fields and due date override (approved).** Nueva tarea includes Título, Descripción, Categoría, Fecha de vencimiento and optional links to existing Atlas records through a single search when available (IT-001.10). A task may have a due date in Pendientes. Manually moving it into Hoy sets the due date to today in Europe/Madrid, replacing any earlier or later date. Reopening Atlas or retrying the same move never changes it.
+
+**IT-001.5 — Automatic movement (approved).** When a task in Pendientes reaches its due date in Europe/Madrid, Atlas automatically moves it to Hoy without changing the due date or reserving calendar time. Future and undated tasks remain in Pendientes unless selected manually.
+
+See IT-001.11 for missed deadlines and reopening.
+
+**IT-001.6 — Task categories (approved).** Each task can have one optional category, independent of links to other Atlas records. Start with Personal, Trabajo, Hogar, Salud, Deporte, Finanzas, Formación, Ocio and Gestiones. All categories, including defaults, can be renamed or archived. Allow new categories directly from Nueva tarea. Show a subtle category label on each categorised card and support filtering by category. Never recreate renamed or archived defaults on restart or update.
+
+Archiving removes a category from new selections while preserving existing task assignments. Sharing categories with Calendar remains open.
+
+**IT-001.7 — Required fields and validation (approved).** Only Título is required. Trim leading and trailing whitespace before validating and saving 1–200 characters. Duplicate titles are allowed. All other fields start empty. Descripción accepts multiline text without an application character limit. Categoría accepts at most one active category (Sin categoría). Fecha de vencimiento accepts any valid calendar date, including past dates (Sin fecha). When enabled, Vincular a accepts only distinct, existing eligible Atlas records (Sin vincular).
+
+**IT-001.8 — Task ordering (approved).** Use automatic ordering in IT-001. Preserve the order when applying and clearing filters. No explicit priority levels.
+
+- Pendientes shows dated tasks first, nearest deadline first, then undated tasks, newest created first.
+- Hoy shows overdue tasks first, oldest deadline first, then tasks automatically added for today, then those selected manually. Keep track of how each task entered Hoy because both groups can have the same due date.
+- When enabled, En progreso shows the most recently started tasks first. Completadas always shows the most recently completed tasks first.
+
+In a later iteration, allow manual reordering within Pendientes, Hoy and En progreso by drag-and-drop and keyboard. Preserve manual order across sessions and filtering. Completadas remains automatic.
+
+**IT-001.9 — Returning to Pendientes (approved).** Mover a Pendientes is available for tasks due today in Hoy, whether selected manually or added automatically. Return the same task to Pendientes, clear its due date without restoring any previous date, remove any warning and apply normal Pendientes ordering. Keep the title, description, category and links. The undated task stays in Pendientes until selected again. Overdue tasks cannot return. Check the Madrid date when processing the action, even if the board was open before midnight.
+
+**IT-001.10 — Task links (approved).** A task can link to any number of eligible records, including several in the same module. Hide Vincular a in IT-001. Enable it as compatible modules become available, starting with Proyectos and Objetivos. Use one search grouped by module, show selections as removable labels and prevent duplicate links. Removing a link preserves both records and all other links. Each linked record shows the same To-Do task. Completion remains visible in each linked history without completing the linked records.
+
+**IT-001.11 — Past deadlines and reopening (approved).** On save, a task due today or earlier goes directly to Hoy with its entered date. Silently reconcile on opening, reloading, resuming from sleep and at each Europe/Madrid midnight. Move due and overdue tasks from Pendientes into Hoy once, preserve dates and existing Hoy cards, refresh labels and ordering, and leave future and undated tasks in Pendientes. No prompts or startup notifications. Show “Vence hoy” for today. Use red text “Vencida ayer” or “Vencida hace 3 días” with the actual number of Madrid calendar days overdue. Overdue tasks cannot return to Pendientes.
 
 ## Calendar feature candidates
 
@@ -599,6 +629,14 @@ Core centralises configuration and credential access behind a replaceable interf
 Store only salted PIN verification data using a modern password hash with a separate server-side secret. Apply progressive delays to failed attempts. Use opaque, revocable session IDs in HttpOnly cookies. Provide manual locking and revoke existing sessions on PIN change or reset.
 
 Exclude actual configuration, credentials, personal records, media, generated previews, logs, database dumps, backups and recovery materials from Git. Windows-protected credentials alone cannot be relied on after losing the original Windows installation.
+
+## Decision 39 — Windows startup, shutdown and updates (approved)
+
+Launch Atlas on demand from a Windows shortcut into a dedicated standalone browser-powered window. Retain regular browser access as a fallback. Reuse an existing healthy server. Closing the window leaves the server running until explicitly stopped or the Windows session ends. Locking requires the PIN again. Automatic startup at sign-in is a possible later preference.
+
+Bind exclusively to loopback. Use port 3000 for development and 3100 for personal use. Keep versioned personal production builds separate from the development checkout, dependencies and data. PostgreSQL and scheduled backups operate independently of the Atlas server.
+
+Install updates explicitly from accepted, tested releases. A merge or GitHub change never triggers installation. Pause writes, secure a current recovery point before migrations, verify the activated release and retain at least the previous working build. Assess database compatibility before rollback. See the [Windows operating workflow](docs/development.md#windows-operating-workflow) for details.
 
 ## Future deployment
 
@@ -1086,11 +1124,21 @@ Follow the [development methodology](docs/methodology.md) for all Atlas conversa
 
 Work in small, usable increments. Each iteration includes focused discovery, enough documentation and design for that piece, implementation after approval, testing and review. Keep earlier functionality working. Update affected documents as decisions evolve. An iteration can cover one feature such as Films within Archive.
 
-# 22. Iteration 0 and proposed sequence
+# 22. Iteration 0 and implementation roadmap
 
 Agree on the general technology stack, module boundaries, shared information, storage, local operation, backups and visual foundations. Keep later details open. After approval, implement and test the minimum foundation needed for the first usable feature.
 
-The suggested first feature is the To-Do board, followed by Calendar and a Sport integration to test the full confirmation flow. Build Home alongside them. The owner has confirmed the importance of Calendar and To-Do. The delivery order remains a proposal. Choose later increments together based on usefulness and dependencies.
+## Decision 40 — Combined delivery strategy (approved)
+
+After the essential foundation, deliver an initial daily workspace in Inicio, then introduce early manual entry for films, books, sporting activities and expenses. This lets the owner capture history from 1 January 2027 while advanced scheduling, integrations, statistics and richer module experiences are still evolving.
+
+Use the [rolling implementation roadmap](docs/roadmap.md). Detail only the next one or two iterations and review priorities after each usable release. Later module order, release versions and dates remain open.
+
+## Decision 41 — IT-001 foundation and task selection (scope selected)
+
+Combine the minimum development foundation with [TASK-01](docs/modules/task.md). In Inicio, create a task in Pendientes, move it to Hoy without reserving calendar time and retain it across reloads and restarts. Show all four board columns. Use synthetic data in isolated development and test environments.
+
+[IT-001](docs/iterations/IT-001-foundation.md) is **Ready**. On 1 January 2027 the owner approved the consolidated scope, exclusions, eleven decisions and 44 acceptance criteria (AC-30 deferred). The owner also approved all four mockups without changes. The iteration links the visual references and records the readiness review. Implementation remains unauthorised.
 
 # 23. Documentation roadmap
 
@@ -1238,4 +1286,4 @@ This will help preserve the reasoning behind the project as it evolves.
 
 For a module or iteration chat, use the [new chat instructions](docs/README.md) and check the relevant iteration record before proposing work.
 
-Read [AGENTS.md](AGENTS.md) for collaboration rules. Section 4 covers dates, time, measurements and formatting. Sections 13–16 and 18 record approved integration, local access, technology, ownership, recovery and export decisions. Sections 11 and 19 cover Inicio, Historia, the sidebar and visual direction. Continue Iteration 0 with starting, stopping and updating Atlas locally on Windows. Revisit multimedia backup coverage once the owner has checked available Google Drive storage. The first feature and implementation approval remain open.
+Read [AGENTS.md](AGENTS.md) for collaboration rules. Section 4 covers dates, time, measurements and formatting. Sections 13–16 and 18 record approved integration, local access, technology, ownership, recovery and export decisions. Sections 11 and 19 cover Inicio, Historia, the sidebar and visual direction. Resume from the [IT-001 handoff](docs/iterations/IT-001-foundation.md#handoff). Revisit multimedia backup coverage once the owner has checked available Google Drive storage. Implementation approval remains open.
