@@ -1,15 +1,16 @@
 # Working on Atlas
 
-Read [ATLAS_BRIEFING.md](ATLAS_BRIEFING.md) before proposing changes. Sections 4, 10–13 and 21–24 cover current decisions, workflows and next steps. Keep the briefing current as the owner approves changes.
+Every Atlas conversation must read and follow the [development methodology](docs/methodology.md) and read [ATLAS_BRIEFING.md](ATLAS_BRIEFING.md) before proposing changes. Use the [handoff index](docs/README.md) to resume the requested work. Keep the briefing current as the owner approves changes.
 
-## Handoff on 31 December 2026
+## Repository access and authorisation
 
-- Iteration 0 is in planning. Only the handoff documents have been requested. The owner has not authorised application development. Wait for explicit approval before writing application code, scaffolding, installing dependencies or creating migrations.
+- Check the index and current iteration record for status. Require explicit owner approval for the relevant slice before writing application code, scaffolding, installing dependencies or creating migrations. Honour existing valid approval within its recorded scope.
 - On resuming in Codex, briefly confirm your understanding and check repository access first. Inspect the repository root, branch, status, Git identity availability and remote connectivity without exposing credentials. Verify staging and commit permissions without altering project history or the owner's index. Report any capability you cannot verify. A successful remote read does not prove push access.
-- The previous Work session could edit files in the Atlas repository on Windows but could not write to its .git directory or resolve github.com. Recheck in the current environment. Preserve existing edits, including these handoff files. No push has been requested.
-- Next discuss the general technology structure. Compare a single Next.js application and a separate backend in terms of actual Atlas workflows. PostgreSQL is preferred. The stack and first implementation slice remain open. Avoid repeating discovery already covered in the briefing.
+- Preserve existing edits. Do not push without explicit authorisation. Section 15 of the briefing records approved technology decisions. Avoid repeating completed discovery.
 
 ## Collaboration
+
+- For module work, start with [the handoff index](docs/README.md). Treat draft stories as proposals. Update the relevant iteration record with decisions, verification and remaining work before handing off.
 
 - Speak with the owner in English. Write documentation, code and identifiers in English. Use Spanish for visible interface text, es-ES formatting and EUR.
 - Keep discussions focused. Ask one concrete question at a time when a decision needs the owner. Offer a recommendation with a short explanation. Avoid long questionnaires.

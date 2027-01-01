@@ -59,7 +59,7 @@ All design and development decisions should respect the following principles:
 
 ## Where we are on 31 December 2026
 
-Atlas is in Iteration 0, planning only. The owner has approved an iterative approach. We will agree on the general architecture and technology structure first, then define and deliver one small feature at a time. Implementation still needs explicit approval.
+Atlas is in Iteration 0, planning only. The owner has approved an iterative approach and the application architecture in section 15. We will settle the remaining technology choices as needed, then define and deliver one small feature at a time. Implementation still needs explicit approval.
 
 This file incorporates the original briefing and subsequent discovery. Confirmed decisions guide the project. Lists of potential features, examples, technical candidates and proposed workflows are options to discuss when relevant. Initial scope describes the direction of the product across several iterations. The first release is still open.
 
@@ -447,7 +447,7 @@ Integration with Google Calendar or other external calendar services may be cons
 
 However, the initial calendar should be capable of working independently and locally.
 
-The possibility of using an existing calendar component rather than developing the entire calendar interface from scratch should be evaluated.
+Home and Calendar will use FullCalendar Standard with custom Atlas components (section 15, Decision 06).
 
 ---
 
@@ -558,34 +558,64 @@ Migrating online should not require rebuilding the application.
 
 However, online deployment will introduce additional security, authentication, backup and infrastructure requirements.
 
-# 15. Proposed technology stack
+# 15. Technology stack
 
-The following technologies have been discussed as an initial proposal. They are not yet considered final architectural decisions.
+## Decision 01 — Application architecture (approved 31 December 2026)
+
+Atlas will use a **modular monolith**. One **Next.js** application written in **TypeScript** will provide the React interface and server-side functionality. **PostgreSQL** will store structured data locally.
+
+The initial workflows share one web interface. Running a separate NestJS backend would add another service and an API to maintain on Windows. Within one application, modules can call server-side business logic directly. For example, confirming a Calendar occurrence and recording the linked Sport session can succeed or fail together in one database transaction.
+
+Keep business rules separate from React components, database queries and file storage. A separate backend remains an option if a future client needs an independently maintained API. Remote browser access alone does not require that split.
+
+PostgreSQL fits the relationships between modules, builds on the owner's existing experience and supports a later move to hosted infrastructure. The trade-off is running and backing up a local database service.
+
+## Decision 02 — Database access and migrations (approved 31 December 2026)
+
+Use **Drizzle ORM** for PostgreSQL schema definitions and queries in TypeScript, and **Drizzle Kit** to generate and manage SQL migrations.
+
+The owner is comfortable with joins, aggregations and subqueries. Drizzle keeps those operations close to SQL while providing TypeScript checks. This suits reports such as counting distinct active days separately from Sport sessions. Compared with Prisma, we accept more explicit queries for some relationships. Drizzle Kit also supplies a migration workflow alongside the schema definitions.
+
+## Decision 03 — Local infrastructure (approved 31 December 2026)
+
+Run Atlas natively on Windows. The Next.js application will run locally under Node.js and connect to the owner's existing PostgreSQL 18 installation. Daily use will require no Docker runtime.
+
+Reusing the existing Windows service reduces setup and resource use. The trade-off is that Atlas shares a PostgreSQL installation with any other databases on that instance. Document the local prerequisites and keep connection settings and storage paths configurable. Docker Compose remains an option for isolated testing or future deployment.
+
+## Decision 04 — Styling and shared components (approved 31 December 2026)
+
+Use **Tailwind CSS** for styling and **shadcn/ui** as the foundation for shared interface components. Tailwind supports consistent spacing, typography and colours while leaving room for distinct layouts such as the Home task board and Projects galleries.
+
+Adopt shadcn/ui components as features need them. Atlas can customise their source code and takes responsibility for reviewing updates and testing accessibility after changes. The visual identity and specialised controls such as the scheduling calendar remain open.
+
+## Decision 05 — Charts (approved 31 December 2026)
+
+Use **Recharts** as the primary charting library. Its integration with shadcn/ui supports a consistent visual style for reports such as monthly savings and weekly Sport totals.
+
+Defer calendar heatmaps and other specialised visualisations until a module needs them. No additional visualisation library has been selected.
+
+## Decision 06 — Interactive calendar (approved 31 December 2026)
+
+Use **FullCalendar Standard** with React and custom Atlas components for Home and Calendar. The Standard edition provides scheduling views and interactions without a paid licence. Atlas can tailor the controls and event presentation to each workspace.
+
+Keep scheduling rules and persistence independent of FullCalendar. Atlas owns recurrence, exceptions, confirmations, planned and actual details, and links to other modules. For example, cancelling one occurrence must leave the rest of the series intact. The recurrence implementation and detailed interface design remain open.
+
+## Decision 07 — Atlas-managed local storage (approved 31 December 2026)
+
+Atlas will copy imported files into its own local storage outside the Git repository. This uses additional disk space but keeps the imported copy available if the source is moved, renamed or deleted. See section 17 for import behaviour and section 18 for recovery requirements.
+
+## Decision 08 — Encrypted off-site backups (approved 31 December 2026)
+
+Use **Restic** to create and encrypt backup snapshots locally and **rclone** to transfer them to the owner's existing **Google Drive** account. Atlas will continue to run locally when Google Drive is unavailable. See section 18 for the open multimedia coverage decision.
+
+## Remaining candidates (open)
 
 | Component | Proposed technology |
 |---|---|
-| Frontend | Next.js |
-| Programming language | TypeScript |
-| Backend | Next.js server-side functionality |
-| Database | PostgreSQL |
-| ORM | Prisma |
-| Styling | Tailwind CSS |
-| UI components | shadcn/ui |
-| Charts | Recharts |
-| Calendar | FullCalendar |
-| Activity heatmaps | Suitable React heatmap library |
-| Local infrastructure | Docker Compose |
-| File storage | Local filesystem |
 | Future cloud storage | S3-compatible storage |
 | Version control | Git |
 | Remote code repository | Private GitHub repository |
 | Future mobile support | Responsive web application / PWA |
-
-PostgreSQL is preferred initially because it provides a clear path towards future cloud deployment and is a technology I already have experience with.
-
-SQLite remains an alternative that can be evaluated during the architecture planning phase.
-
-A separate NestJS backend could also be considered if justified, but unnecessary architectural complexity should be avoided.
 
 Technology choices, licensing, costs and compatibility must be validated before implementation.
 
@@ -660,9 +690,9 @@ Examples:
 - Project resources.
 - Other creative files.
 
-Files will initially be stored on the local filesystem.
+Importing a file leaves the source untouched. Later edits to the source do not automatically change the Atlas copy. How to add new versions of creative work remains open.
 
-The database should store references and relevant metadata rather than unnecessarily storing large binary files directly.
+PostgreSQL will store references and metadata for managed files. The storage location, naming scheme and duplicate handling remain open. Referencing external working files is a future possibility.
 
 File storage should be abstracted to support potential future migration to cloud storage.
 
@@ -682,8 +712,15 @@ The following must remain separate:
 
 The private Git repository should contain source code and appropriate documentation, not personal financial records, private multimedia, database contents or secrets.
 
+## Multimedia coverage (open)
+
+The owner will check available Google Drive storage before deciding which managed originals to include in off-site backups. Until then, do not assume that Google Drive can restore the full media collection. The recovery plan must identify any excluded files and how to recover them.
+
+## Recovery requirements
+
 A backup strategy should include:
 
+- Recovery of PostgreSQL records and managed originals together, with verification that restored file references resolve to the correct files.
 - Database backups.
 - Multimedia file backups.
 - Backup verification.
@@ -740,7 +777,7 @@ For example:
 
 The default experience will be predominantly light, minimalist, clean and well organised. Use restrained colour accents and a little personality beyond pure black and white. Dark mode remains optional.
 
-The exact colour palette, typography, logo, iconography, spacing, navigation, light and dark themes and component library have not yet been decided.
+Tailwind CSS and shadcn/ui are approved as the interface foundation. The exact colour palette, typography, logo, iconography, spacing, navigation and theme details remain open.
 
 These will be established in dedicated design documentation.
 
@@ -765,6 +802,8 @@ Potential future expansion should not justify unnecessary complexity in the firs
 
 # 21. Delivery approach
 
+Follow the [development methodology](docs/methodology.md) for all Atlas conversations. The [handoff index](docs/README.md) links the current work, module stories and iteration records. Readiness, implementation authorisation and owner acceptance are separate decisions.
+
 Work in small, usable increments. Each iteration includes focused discovery, enough documentation and design for that piece, implementation after approval, testing and review. Keep earlier functionality working. Update affected documents as decisions evolve. An iteration can cover one feature such as Films within Archive.
 
 # 22. Iteration 0 and proposed sequence
@@ -774,6 +813,8 @@ Agree on the general technology stack, module boundaries, shared information, st
 The suggested first feature is the To-Do board, followed by Calendar and a Sport integration to test the full confirmation flow. Build Home alongside them. The owner has confirmed the importance of Calendar and To-Do. The delivery order remains a proposal. Choose later increments together based on usefulness and dependencies.
 
 # 23. Documentation roadmap
+
+The [implementation handoff index](docs/README.md) links module stories, draft acceptance examples and an iteration template. These planning materials do not approve feature scope, delivery order or implementation.
 
 Use the following as a reference for documentation that can grow over time. Write each part when it helps the current iteration. The sections below are not prerequisites for starting the first feature. Keep documents in this Git repository.
 
@@ -915,4 +956,6 @@ This will help preserve the reasoning behind the project as it evolves.
 
 # 24. Continuing in Codex
 
-Read [AGENTS.md](AGENTS.md) for collaboration rules. First verify local Git capabilities in the new session. The next product discussion is the technology structure for Iteration 0. Start with one choice, such as whether a single Next.js application is sufficient for the first workflows. The stack in section 15 is provisional.
+For a module or iteration chat, use the [new chat instructions](docs/README.md) and check the relevant iteration record before proposing work.
+
+Read [AGENTS.md](AGENTS.md) for collaboration rules. Section 15 records the approved technical decisions. Revisit multimedia backup coverage in section 18 once the owner has checked available Google Drive storage. Backup scheduling, retention and restoration procedures remain open. Iteration 0 is still in planning. The first feature and implementation approval remain open.
